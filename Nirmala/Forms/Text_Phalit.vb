@@ -1657,7 +1657,7 @@ Private Sub Numerology_1Page()
    sRow = Trim(CStr(iRoot_Number)) 'Field Name i.e. N1...N9
 
    sSqlQuery = "select " & sCol & _
-       " from Numerology_Reading where trim(Num)='" & sRow & "'"
+       " from Numerology_Reading where Num=" & CInt(iRoot_Number)  ' Num is SMALLINT in SQL Server (Access had text)
    rsPlaceSub.OpenQ(sSqlQuery)
    
    tt (Chr(12)) 'Start from new page

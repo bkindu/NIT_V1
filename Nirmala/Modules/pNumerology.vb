@@ -257,7 +257,7 @@ NoFullName:
     'Root Number for string formation of File Name
     sCol = "Reading_E"
     sRow = Trim(CStr(iBirthDyRootNum)) 'Field Name i.e. N1...N9
-    sSqlQuery = "select " & sCol & " from Numerology_Reading where LTRIM(RTRIM(Num))='" & sRow & "'"
+    sSqlQuery = "select " & sCol & " from Numerology_Reading where Num=" & CInt(iBirthDyRootNum) ' Num is SMALLINT in SQL Server (Access had text)
     rsPlaceSub.OpenQ(sSqlQuery)
     tt (rsPlaceSub.Field(sCol))
     '==============================================================================================
