@@ -1,0 +1,246 @@
+Imports System.Drawing
+Imports System.Windows.Forms
+
+''' <summary>One row in <see cref="SidebarMenu"/>.</summary>
+Public Class SideItem
+    ''' <summary>Stable key used by navigation.</summary>
+    Public Property Key As String = ""
+    ''' <summary>Caption shown beside the icon.</summary>
+    Public Property Text As String = ""
+    ''' <summary>Segoe icon glyph.</summary>
+    Public Property Glyph As String = ""
+    ''' <summary>Disabled rows stay visible and do not raise a click.</summary>
+    Public Property Enabled As Boolean = True
+    ''' <summary>Tooltip, used for "Coming soon".</summary>
+    Public Property ToolTipText As String = ""
+End Class
+
+''' <summary>Vertical menu. The active row uses the peach fill and a 3 px maroon bar.</summary>
+Public Class SidebarMenu
+    Inherits Control
+
+    Private ReadOnly _items As New List(Of SideItem)()
+    Private ReadOnly _tips As New ToolTip()
+    Private _header As String = ""
+    Private _active As Integer = -1
+    Private _hover As Integer = -1
+
+    ''' <summary>Raised with the chosen row when an enabled item is clicked or confirmed with Enter.</summary>
+    Public Event ItemChosen As EventHandler(Of SideItemEventArgs)
+
+    ''' <summary>Creates an empty menu.</summary>
+    Public Sub New()
+        SetStyle(ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw Or ControlStyles.UserPaint Or ControlStyles.Selectable, True)
+        BackColor = Theme.Sidebar
+        Width = Theme.SidebarMinWidth
+        TabStop = True
+        Font = Theme.Body
+    End Sub
+
+    ''' <summary>Small label above the first item. Empty hides it. The Data Entry screen uses "CHOICE".</summary>
+    Public Property HeaderText As String
+        Get
+            Return _header
+        End Get
+        Set(value As String)
+            _header = If(value, "")
+            Invalidate()
+        End Set
+    End Property
+
+    ''' <summary>Rows, in visual order.</summary>
+    Public ReadOnly Property Items As IList(Of SideItem)
+        Get
+            Return _items
+        End Get
+    End Property
+
+    ''' <summary>Index of the highlighted row.</summary>
+    Public Property ActiveIndex As Integer
+        Get
+            Return _active
+        End Get
+        Set(value As Integer)
+            _active = value
+            Invalidate()
+        End Set
+    End Property
+
+    ''' <summary>Replaces the rows and selects the first enabled item.</summary>
+    Public Sub SetItems(values As IEnumerable(Of SideItem))
+        _items.Clear()
+        If values IsNot Nothing Then _items.AddRange(values)
+        _active = -1
+        Dim i As Integer
+        For i = 0 To _items.Count - 1
+            If _items(i).Enabled Then
+                _active = i
+                Exit For
+            End If
+        Next
+        Invalidate()
+    End Sub
+
+    ''' <summary>Highlights the row with this key.</summary>
+    Public Sub Activate(key As String)
+        Dim i As Integer
+        For i = 0 To _items.Count - 1
+            If String.Equals(_items(i).Key, key, StringComparison.OrdinalIgnoreCase) Then
+                _active = i
+                Invalidate()
+                Return
+            End If
+        Next
+    End Sub
+
+    ''' <inheritdoc />
+    Protected Overrides Sub OnMouseMove(e As MouseEventArgs)
+        Dim index = IndexAt(e.Y)
+        If index <> _hover Then
+            _hover = index
+            If index >= 0 AndAlso Not _items(index).Enabled AndAlso _items(index).ToolTipText <> "" Then
+                _tips.SetToolTip(Me, _items(index).ToolTipText)
+            Else
+                _tips.SetToolTip(Me, "")
+            End If
+            Invalidate()
+        End If
+        MyBase.OnMouseMove(e)
+    End Sub
+
+    ''' <inheritdoc />
+    Protected Overrides Sub OnMouseLeave(e As EventArgs)
+        _hover = -1
+        Invalidate()
+        MyBase.OnMouseLeave(e)
+    End Sub
+
+    ''' <inheritdoc />
+    Protected Overrides Sub OnMouseClick(e As MouseEventArgs)
+        Choose(IndexAt(e.Y))
+        MyBase.OnMouseClick(e)
+    End Sub
+
+    ''' <inheritdoc />
+    Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
+        If e.KeyCode = Keys.Down Then
+            MoveActive(1)
+            e.Handled = True
+        ElseIf e.KeyCode = Keys.Up Then
+            MoveActive(-1)
+            e.Handled = True
+        ElseIf e.KeyCode = Keys.Enter Then
+            Choose(_active)
+            e.Handled = True
+        End If
+        MyBase.OnKeyDown(e)
+    End Sub
+
+    ''' <inheritdoc />
+    Protected Overrides Sub OnPaint(e As PaintEventArgs)
+        Dim g = e.Graphics
+        Theme.Quality(g)
+        g.Clear(Theme.Sidebar)
+        g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBicubic
+        Dim y = DrawBrand(g)
+        If _header <> "" Then
+            TextRenderer.DrawText(g, _header, Theme.Small, New Rectangle(Theme.Px(Me, 18), y, Width - Theme.Px(Me, 24), Theme.Px(Me, 22)), Theme.TextMuted, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPrefix)
+            y += Theme.Px(Me, 26)
+        End If
+        Dim rowH = Theme.Px(Me, 40)
+        Dim i As Integer
+        For i = 0 To _items.Count - 1
+            Dim row As New Rectangle(Theme.Px(Me, 8), y, Width - Theme.Px(Me, 16), rowH - Theme.Px(Me, 4))
+            Dim item = _items(i)
+            If i = _active AndAlso item.Enabled Then
+                Using path = Theme.Round(row, Theme.Px(Me, 8))
+                    Using brush As New SolidBrush(Theme.ActiveFill)
+                        g.FillPath(brush, path)
+                    End Using
+                End Using
+                Using bar As New SolidBrush(Theme.Primary)
+                    g.FillRectangle(bar, row.X, row.Y + Theme.Px(Me, 8), Theme.Px(Me, Theme.ActiveBarWidth), row.Height - Theme.Px(Me, 16))
+                End Using
+            ElseIf i = _hover AndAlso item.Enabled Then
+                Using path = Theme.Round(row, Theme.Px(Me, 8))
+                    Using brush As New SolidBrush(Theme.HoverFill)
+                        g.FillPath(brush, path)
+                    End Using
+                End Using
+            End If
+            Dim ink = If(item.Enabled, If(i = _active, Theme.Primary, Theme.TextPrimary), Theme.DisabledText)
+            Theme.DrawGlyph(g, item.Glyph, 12.0F, New Rectangle(row.X + Theme.Px(Me, 12), row.Y, Theme.Px(Me, 22), row.Height), ink)
+            TextRenderer.DrawText(g, item.Text, If(i = _active, Theme.BodyStrong, Font), New Rectangle(row.X + Theme.Px(Me, 40), row.Y, row.Width - Theme.Px(Me, 48), row.Height), ink, TextFormatFlags.VerticalCenter Or TextFormatFlags.Left Or TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
+            y += rowH
+        Next
+    End Sub
+
+    Private Function HeaderOffset() As Integer
+        Dim y = BrandHeight()
+        If _header <> "" Then y += Theme.Px(Me, 26)
+        Return y
+    End Function
+
+    Private Function BrandHeight() As Integer
+        Return Theme.Px(Me, 10) + Theme.Px(Me, 118) + Theme.Px(Me, 14)
+    End Function
+
+    Private Function DrawBrand(g As Graphics) As Integer
+        Dim top = Theme.Px(Me, 10)
+        Dim boxW = Width - Theme.Px(Me, 28)
+        Dim boxH = Theme.Px(Me, 118)
+        If BrandMark.Logo IsNot Nothing AndAlso boxW > 0 Then
+            Dim scale = Math.Min(boxW / CSng(BrandMark.Logo.Width), boxH / CSng(BrandMark.Logo.Height))
+            Dim drawW = CInt(BrandMark.Logo.Width * scale)
+            Dim drawH = CInt(BrandMark.Logo.Height * scale)
+            Dim x = (Width - drawW) \ 2
+            g.DrawImage(BrandMark.Logo, New Rectangle(x, top, drawW, drawH))
+        End If
+        Using pen As New Pen(Theme.CardBorder, 1)
+            g.DrawLine(pen, Theme.Px(Me, 16), top + boxH + Theme.Px(Me, 6), Width - Theme.Px(Me, 16), top + boxH + Theme.Px(Me, 6))
+        End Using
+        Return BrandHeight()
+    End Function
+
+    Private Function IndexAt(mouseY As Integer) As Integer
+        Dim rowH = Theme.Px(Me, 40)
+        Dim index = (mouseY - HeaderOffset()) \ rowH
+        If index < 0 OrElse index >= _items.Count Then Return -1
+        Return index
+    End Function
+
+    Private Sub MoveActive(stepBy As Integer)
+        If _items.Count = 0 Then Return
+        Dim index = _active
+        Dim guard As Integer
+        Do
+            index += stepBy
+            If index < 0 Then index = _items.Count - 1
+            If index >= _items.Count Then index = 0
+            guard += 1
+        Loop While Not _items(index).Enabled AndAlso guard <= _items.Count
+        _active = index
+        Invalidate()
+    End Sub
+
+    Private Sub Choose(index As Integer)
+        If index < 0 OrElse index >= _items.Count Then Return
+        If Not _items(index).Enabled Then Return
+        _active = index
+        Invalidate()
+        RaiseEvent ItemChosen(Me, New SideItemEventArgs(_items(index)))
+    End Sub
+End Class
+
+''' <summary>Carries the sidebar row that was chosen.</summary>
+Public Class SideItemEventArgs
+    Inherits EventArgs
+
+    ''' <summary>Creates the event payload.</summary>
+    Public Sub New(item As SideItem)
+        Me.Item = item
+    End Sub
+
+    ''' <summary>The chosen row.</summary>
+    Public ReadOnly Property Item As SideItem
+End Class

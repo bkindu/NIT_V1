@@ -1,0 +1,10 @@
+---
+description: Niraml V2 UI/UX - applies to every WinForms view, form, control and Theme change (old and new)
+globs: ["**/*.vb", "**/*.Designer.vb", "**/*.resx"]
+alwaysApply: true
+---
+Follow `AGENTS.md` and `.cursor/skills/niraml-ui-ux/SKILL.md`.
+- Touch a legacy screen -> migrate the whole screen to shared parts in the same change; new screens start from the skill templates, never from old forms.
+- Colours, fonts, sizes only from `Theme`; no `Location`/absolute layout; no system controls; no `MessageBox`; one scroll per page.
+- Run `powershell -File tools/check-ui.ps1` before finishing; violations may only go down.
+- UI only: never change calculation, database or report-text code.

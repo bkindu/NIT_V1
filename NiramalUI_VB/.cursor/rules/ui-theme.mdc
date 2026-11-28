@@ -1,0 +1,55 @@
+\xEF\xBB\xBF---
+description: Niramal V2 VB.NET WinForms UI theme rules. Applies to every form, control and UI change.
+globs: ["**/*.vb"]
+alwaysApply: true
+---
+
+# Niramal V2 – UI theme rules (VB.NET WinForms, light theme)
+
+## Language rules (VB.NET)
+- All code is VB.NET. Never output C#.
+- Write conservative syntax that compiles on Visual Basic 10 / .NET Framework 4.0 and newer:
+  no string interpolation `$""`, no `?.` null-conditional, no `Async/Await`, no `NameOf`, no tuples,
+  no read-only auto-properties, no `Math.Clamp`, no `TextBox.PlaceholderText`, no `String.Contains(x, comparison)`.
+  Use `String.Format` / `&`, `IsNot Nothing`, `IndexOf(..., StringComparison.OrdinalIgnoreCase)`, `Theme.Clamp`.
+- Remember VB is case-insensitive: never name a local/parameter the same as a field/property in the same scope.
+- Use `AddHandler ... AddressOf` for code-built controls. Keep existing `Handles` clauses on existing controls.
+- Save .vb files as UTF-8 with BOM if they contain non-ASCII characters (or use `ChrW()`).
+- If a form uses a Designer file, change `Inherits System.Windows.Forms.Form` to `Inherits ThemedForm` in the
+  `*.Designer.vb` file (the only Designer edit allowed). Do not otherwise hand-edit Designer files.
+
+## Reference files (read before any UI work)
+- `UI/Theme.vb` – the ONLY place for colors, fonts, radii.
+- `UI/ThemedForm.vb` – base class for all forms + `ThemeApplier`.
+- `UI/Controls.vb` – Card, RoundButton, ThemedTextBox, SegmentedControl, ToggleSwitch, PlaceCombo, Sidebar, Toast.
+- `UI/PersonCard.vb` – birth-details card with validation.
+- `MatchMakingForm.vb` – the finished example. Copy its layout pattern for every other form.
+
+## Always
+1. Every form inherits `ThemedForm`, never plain `Form`.
+2. Use `Theme.*` for all colors and fonts. Never write `Color.FromArgb`, hex colors, `New Font(...)` or `SystemColors` in form code.
+3. Use the themed controls: TextBox → `ThemedTextBox`, radio pairs → `SegmentedControl`, on/off checkbox → `ToggleSwitch`, place dropdown → `PlaceCombo`, Button → `RoundButton`, panel/groupbox → `Card`, button grid → `Sidebar`, simple info/error message → `Toast`.
+4. Keep the existing control `Name` so current event handlers keep working.
+5. Layout with `TableLayoutPanel` / `FlowLayoutPanel` and Dock/Anchor. No fixed pixel positions. Must look right at 100–200% Windows scaling.
+6. Page structure on every form: left `Sidebar`, top title + muted subtitle, center `Card` groups, bottom action bar (secondary left, one primary right).
+7. Spacing scale: 4 / 8 / 12 / 16 / 24 px. Card radius 16, input and button radius 10.
+8. Tab order is logical. Set `AcceptButton` (Enter) and `CancelButton` (Esc). Keyboard focus must be visible.
+9. Validate inline: set `HasError` on the field (red border). No popup for simple errors. Use `MessageBox` only to confirm destructive actions.
+10. Style grids with `ThemeApplier.StyleGrid`.
+
+## Wording
+- Sentence case, plain words, action-based buttons: "Create match report", "Show horoscope", "Clear form", "Restore previous entries". Never "OK", "Submit", "Refresh".
+- The same thing keeps the same name on every form.
+
+## Never
+- Never change business logic, calculations, database code, config keys, or report templates while restyling.
+- Never rename or delete existing public members or files without asking.
+- Never run long calculations or database calls on the UI thread in new code.
+- Never add "Future use" buttons to the UI.
+
+## Workflow
+- Work one form at a time. Build after each form and fix errors before continuing.
+- After each form, summarize what changed and list what to click to test it.
+- If a new control is needed on 2+ forms, add it to `UI/Controls.vb` in the same style.
+- If something is unclear, ask one short question instead of guessing.
+- Keep a `CHANGELOG.md` entry per migrated form.

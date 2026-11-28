@@ -1,0 +1,132 @@
+Public Class Card
+    Inherits Panel
+
+    Public Sub New()
+        DoubleBuffered = True
+        BackColor = Theme.Surface
+        Padding = New Padding(Theme.Space4)
+        Margin = New Padding(Theme.Space2)
+    End Sub
+
+    Protected Overrides Sub OnPaint(e As PaintEventArgs)
+        MyBase.OnPaint(e)
+        Dim rect = New Rectangle(0, 0, Width - 1, Height - 1)
+        Using path = Theme.Rounded(rect, Theme.RadiusCard)
+            Using brush As New SolidBrush(Theme.Surface)
+                e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+                e.Graphics.FillPath(brush, path)
+            End Using
+            Using pen As New Pen(Theme.Rule)
+                e.Graphics.DrawPath(pen, path)
+            End Using
+        End Using
+    End Sub
+End Class
+
+Public Class PrimaryButton
+    Inherits Button
+
+    Public Sub New()
+        FlatStyle = FlatStyle.Flat
+        FlatAppearance.BorderSize = 0
+        BackColor = Theme.Primary
+        ForeColor = Color.White
+        Font = Theme.FontButton
+        Height = 40
+        Cursor = Cursors.Hand
+    End Sub
+End Class
+
+Public Class SecondaryButton
+    Inherits Button
+
+    Public Sub New()
+        FlatStyle = FlatStyle.Flat
+        FlatAppearance.BorderColor = Theme.Rule
+        FlatAppearance.BorderSize = 1
+        BackColor = Theme.Surface
+        ForeColor = Theme.TextPrimary
+        Font = Theme.FontButton
+        Height = 40
+        Cursor = Cursors.Hand
+    End Sub
+End Class
+
+Public Class DangerButton
+    Inherits Button
+
+    Public Sub New()
+        FlatStyle = FlatStyle.Flat
+        FlatAppearance.BorderSize = 0
+        BackColor = Theme.Danger
+        ForeColor = Color.White
+        Font = Theme.FontButton
+        Height = 40
+        Cursor = Cursors.Hand
+    End Sub
+End Class
+
+Public Class ThemedTextBox
+    Inherits TextBox
+
+    Public Sub New()
+        BorderStyle = BorderStyle.FixedSingle
+        Font = Theme.FontBody
+        BackColor = Theme.Surface
+        ForeColor = Theme.TextPrimary
+        Height = 32
+    End Sub
+End Class
+
+Public Class RoundHost
+    Inherits Panel
+
+    Private Fixed As Size
+
+    Public Sub New()
+        DoubleBuffered = True
+        BackColor = Theme.Field
+        Padding = New Padding(12, 8, 12, 8)
+    End Sub
+
+    Public Sub SetFixedSize(w As Integer, h As Integer)
+        Fixed = New Size(w, h)
+        Size = Fixed
+        MinimumSize = Fixed
+        MaximumSize = Fixed
+    End Sub
+
+    Public Overrides Function GetPreferredSize(proposedSize As Size) As Size
+        If Fixed.Width > 0 Then Return Fixed
+        Return MyBase.GetPreferredSize(proposedSize)
+    End Function
+
+    Protected Overrides Sub OnPaint(e As PaintEventArgs)
+        e.Graphics.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+        Dim rect = New Rectangle(0, 0, Width - 1, Height - 1)
+        Using path = Theme.Rounded(rect, Theme.RadiusControl)
+            Using brush As New SolidBrush(Theme.Field)
+                e.Graphics.FillPath(brush, path)
+            End Using
+            Using pen As New Pen(Theme.Rule)
+                e.Graphics.DrawPath(pen, path)
+            End Using
+        End Using
+    End Sub
+
+    Protected Overrides Sub OnResize(e As EventArgs)
+        MyBase.OnResize(e)
+        Theme.Clip(Me, Theme.RadiusControl)
+    End Sub
+End Class
+
+Public Class ThemedComboBox
+    Inherits ComboBox
+
+    Public Sub New()
+        FlatStyle = FlatStyle.Flat
+        Font = Theme.FontBody
+        BackColor = Theme.Surface
+        ForeColor = Theme.TextPrimary
+    End Sub
+End Class

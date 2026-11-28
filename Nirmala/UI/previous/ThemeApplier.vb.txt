@@ -1,0 +1,448 @@
+' Recolors existing controls. Control names and handlers stay as they are.
+
+Public Module ThemeApplier
+    Private ReadOnly Seen As New HashSet(Of Form)
+    Private ReadOnly Arranged As New HashSet(Of Form)
+
+    Public Sub Apply(form As Form)
+        If form Is Nothing OrElse Seen.Contains(form) Then Return
+        Seen.Add(form)
+        form.BackColor = Theme.Background
+        form.ForeColor = Theme.TextPrimary
+        form.Font = Theme.FontBody
+        form.KeyPreview = True
+        EnableBuffer(form)
+        AddHandler form.Activated, AddressOf OnActivated
+        Walk(form)
+        If TypeOf form Is aData_Entry Then
+            AddHandler form.Shown, AddressOf OnDataEntryShown
+        Else
+            RoundTree(form)
+        End If
+    End Sub
+
+    Private Sub OnActivated(sender As Object, e As EventArgs)
+        Dim form = DirectCast(sender, Form)
+        form.BackColor = Theme.Background
+        RenameActions(form)
+    End Sub
+
+    Private Sub OnDataEntryShown(sender As Object, e As EventArgs)
+        ArrangeDataEntry(DirectCast(sender, aData_Entry))
+    End Sub
+
+    Private Sub Walk(parent As Control)
+        For Each c As Control In parent.Controls
+            If TypeOf c Is Button Then
+                StyleButton(DirectCast(c, Button))
+            ElseIf TypeOf c Is DataGridView Then
+                StyleGrid(DirectCast(c, DataGridView))
+            ElseIf TypeOf c Is TextBox Then
+                StyleText(DirectCast(c, TextBox))
+            ElseIf TypeOf c Is ComboBox Then
+                StyleCombo(DirectCast(c, ComboBox))
+            ElseIf TypeOf c Is Label Then
+                StyleLabel(DirectCast(c, Label))
+            ElseIf TypeOf c Is RadioButton Then
+                StyleRadio(DirectCast(c, RadioButton))
+                AddHandler c.Click, Sub(s, ev) StyleRadio(DirectCast(s, RadioButton))
+            ElseIf TypeOf c Is CheckBox Then
+                StyleCheck(DirectCast(c, CheckBox))
+            ElseIf TypeOf c Is GroupBox Then
+                StyleGroup(DirectCast(c, GroupBox))
+            ElseIf TypeOf c Is ListBox Then
+                StyleList(DirectCast(c, ListBox))
+            ElseIf TypeOf c Is RichTextBox Then
+                DirectCast(c, RichTextBox).Font = Theme.FontBody
+                DirectCast(c, RichTextBox).BackColor = Theme.Surface
+            ElseIf TypeOf c Is MenuStrip Then
+                StyleMenu(DirectCast(c, MenuStrip))
+            ElseIf TypeOf c Is StatusStrip Then
+                DirectCast(c, StatusStrip).BackColor = Theme.Sidebar
+                DirectCast(c, StatusStrip).ForeColor = Theme.SidebarText
+            End If
+            If c.HasChildren Then Walk(c)
+        Next
+    End Sub
+
+    Private Sub StyleButton(btn As Button)
+        btn.FlatStyle = FlatStyle.Flat
+        btn.Font = Theme.FontButton
+        btn.Cursor = Cursors.Hand
+        btn.UseVisualStyleBackColor = False
+        Dim caption = btn.Text.Replace("&", "").Trim().ToLowerInvariant()
+        Dim name = btn.Name.ToLowerInvariant()
+        If name.Contains("delete") OrElse caption = "delete" Then
+            btn.BackColor = Theme.Danger
+            btn.ForeColor = Color.White
+            btn.FlatAppearance.BorderSize = 0
+        ElseIf caption = "close" OrElse caption = "exit" OrElse caption = "cancel" OrElse name.Contains("cancel") OrElse
+            caption = "clear form" OrElse caption = "restore previous" OrElse caption = "places" Then
+            btn.BackColor = Theme.Surface
+            btn.ForeColor = Theme.TextPrimary
+            btn.FlatAppearance.BorderColor = Theme.Rule
+            btn.FlatAppearance.BorderSize = 1
+        Else
+            btn.BackColor = Theme.Primary
+            btn.ForeColor = Color.White
+            btn.FlatAppearance.BorderSize = 0
+        End If
+        If btn.Width < 48 AndAlso btn.Text <> "" Then Theme.Tips.SetToolTip(btn, btn.Text.Replace("&", ""))
+    End Sub
+
+    Private Sub RenameActions(parent As Control)
+        For Each c As Control In parent.Controls
+            If TypeOf c Is Button Then
+                Dim btn = DirectCast(c, Button)
+                If IsNavButton(btn) Then Continue For
+                Dim key = btn.Text.Replace("&", "").Trim().ToLowerInvariant()
+                If key = "ok" OrElse key = "o k" Then btn.Text = "Generate"
+                If key = "refresh" Then btn.Text = "Clear form"
+                If key = "refill previous data" Then btn.Text = "Restore previous"
+                If key = "exit" OrElse key = "cancel" Then btn.Text = "Close"
+                If key.StartsWith("add/") Then btn.Text = "Places"
+                StyleButton(btn)
+            End If
+            If c.HasChildren Then RenameActions(c)
+        Next
+    End Sub
+
+    Private Function IsNavButton(btn As Button) As Boolean
+        Return btn.Name = "" AndAlso TypeOf btn.Tag Is String AndAlso CStr(btn.Tag).StartsWith("Opt_")
+    End Function
+
+    Private Sub StyleText(box As TextBox)
+        box.BorderStyle = BorderStyle.FixedSingle
+        box.Font = Theme.FontBody
+        box.BackColor = Theme.Surface
+        box.ForeColor = Theme.TextPrimary
+        If Not box.Multiline AndAlso box.Height < 28 Then box.Height = 28
+    End Sub
+
+    Private Sub StyleCombo(box As ComboBox)
+        box.FlatStyle = FlatStyle.Flat
+        box.Font = Theme.FontBody
+        box.BackColor = Theme.Surface
+        box.ForeColor = Theme.TextPrimary
+        If box.Name.IndexOf("Place", StringComparison.OrdinalIgnoreCase) >= 0 Then
+            box.DropDownStyle = ComboBoxStyle.DropDown
+            box.AutoCompleteMode = AutoCompleteMode.SuggestAppend
+            box.AutoCompleteSource = AutoCompleteSource.ListItems
+        End If
+    End Sub
+
+    Private Sub StyleLabel(lbl As Label)
+        If lbl.Font.Bold AndAlso lbl.Font.Size >= 14 Then
+            lbl.Font = Theme.FontTitle
+            lbl.ForeColor = Theme.TextPrimary
+        Else
+            lbl.Font = Theme.FontLabel
+            lbl.ForeColor = Theme.TextMuted
+        End If
+        lbl.BackColor = Color.Transparent
+    End Sub
+
+    Private Sub StyleRadio(opt As RadioButton)
+        If opt.Text.IndexOf("Future use", StringComparison.OrdinalIgnoreCase) >= 0 Then
+            opt.Visible = False
+            Return
+        End If
+        opt.Font = Theme.FontLabel
+        opt.ForeColor = Theme.TextPrimary
+        If opt.Appearance = Appearance.Button Then
+            opt.FlatStyle = FlatStyle.Flat
+            opt.FlatAppearance.BorderSize = 0
+            opt.Cursor = Cursors.Hand
+            Dim word = opt.Text.Replace("&", "").Trim().ToLowerInvariant()
+            If opt.Checked AndAlso (word = "female" OrElse word = "pm") Then
+                opt.BackColor = Theme.Female
+                opt.ForeColor = Color.White
+            ElseIf opt.Checked Then
+                opt.BackColor = Theme.Primary
+                opt.ForeColor = Color.White
+            Else
+                opt.BackColor = Theme.Field
+                opt.ForeColor = Theme.TextMuted
+            End If
+        End If
+    End Sub
+
+    Private Sub StyleCheck(box As CheckBox)
+        box.Font = Theme.FontLabel
+        box.ForeColor = Theme.TextPrimary
+        box.BackColor = Color.Transparent
+    End Sub
+
+    Private Sub StyleGroup(box As GroupBox)
+        box.ForeColor = Theme.TextPrimary
+        box.Font = Theme.FontSection
+        box.BackColor = Theme.Surface
+    End Sub
+
+    Private Sub StyleList(list As ListBox)
+        list.BorderStyle = BorderStyle.FixedSingle
+        list.Font = Theme.FontBody
+        list.BackColor = Theme.Surface
+        list.ForeColor = Theme.TextPrimary
+    End Sub
+
+    Private Sub StyleGrid(grid As DataGridView)
+        grid.EnableHeadersVisualStyles = False
+        grid.BackgroundColor = Theme.Surface
+        grid.BorderStyle = BorderStyle.None
+        grid.RowHeadersVisible = False
+        grid.GridColor = Theme.Rule
+        grid.Font = Theme.FontBody
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Theme.Background
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = Theme.TextMuted
+        grid.ColumnHeadersDefaultCellStyle.Font = Theme.FontSection
+        grid.DefaultCellStyle.BackColor = Theme.Surface
+        grid.DefaultCellStyle.ForeColor = Theme.TextPrimary
+        grid.DefaultCellStyle.SelectionBackColor = Theme.PrimarySoft
+        grid.DefaultCellStyle.SelectionForeColor = Theme.TextPrimary
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Theme.GridAlt
+        grid.AlternatingRowsDefaultCellStyle.ForeColor = Theme.TextPrimary
+    End Sub
+
+    Private Sub StyleMenu(menu As MenuStrip)
+        menu.BackColor = Theme.Surface
+        menu.ForeColor = Theme.TextPrimary
+        menu.Font = Theme.FontLabel
+        For Each item As ToolStripItem In menu.Items
+            item.ForeColor = Theme.TextPrimary
+            item.BackColor = Theme.Surface
+        Next
+    End Sub
+
+    Public Sub ArrangeDataEntry(f As aData_Entry)
+        If Arranged.Contains(f) Then Return
+        Arranged.Add(f)
+        f.SuspendLayout()
+        f.BackColor = Theme.Background
+        f.Fra_Choice.Visible = True
+        f.Fra_Choice.Location = New Point(-4000, -4000)
+        f.Fra_Choice.TabStop = False
+
+        Dim header As New Panel With {
+            .Dock = DockStyle.Top,
+            .Height = 78,
+            .BackColor = Theme.Background
+        }
+        Dim title As New Label With {
+            .Text = "Nirmala Astrology",
+            .Font = Theme.FontTitle,
+            .ForeColor = Theme.TextPrimary,
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 36,
+            .Padding = New Padding(Theme.Space4, Theme.Space3, Theme.Space4, 0)
+        }
+        Dim subtitle As New Label With {
+            .Text = "Choose a calculation on the left, then fill the birth details.",
+            .Font = Theme.FontLabel,
+            .ForeColor = Theme.TextMuted,
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 28,
+            .Padding = New Padding(Theme.Space4, 0, Theme.Space4, 0)
+        }
+        header.Controls.Add(subtitle)
+        header.Controls.Add(title)
+        title.SendToBack()
+
+        Dim flow As New FlowLayoutPanel With {
+            .Dock = DockStyle.Fill,
+            .FlowDirection = FlowDirection.TopDown,
+            .WrapContents = False,
+            .AutoScroll = True,
+            .BackColor = Theme.Background,
+            .Padding = New Padding(Theme.Space4)
+        }
+        Dim bar As New Panel With {
+            .Dock = DockStyle.Bottom,
+            .Height = 64,
+            .BackColor = Theme.Surface,
+            .Padding = New Padding(Theme.Space4, Theme.Space2, Theme.Space4, Theme.Space2)
+        }
+
+        Dim fields = New Control() {
+            f.Chk_DataFile, f.chkPrintCompanyNameOrNot, f.cbMuhuratRsiwise, f.cbMuhuratNoRsi,
+            f.Chk_Prashan_Kundli, f.Lbl_Choice, f.Lbl_NickName, f.Txt_NickName, f.Fra_LalKitab, f.Fra_Pred_Language,
+            f.Lbl_Name, f.Txt_Name, f.Fra_Sex, f.Lbl_FatherName, f.Txt_FatherName,
+            f.Lbl_DtOfBirth, f.Txt_Dt, f.Cmb_Hr, f.Cmb_Min, f.Lbl_Time, f.Txt_Time_Hr, f.Fra_Time,
+            f.Lbl_Place, f.Cmb_Place, f.Cmd_AddPlace, f.cbTemp_Rec, f.Fra_SaveBirth,
+            f.lbl_SN, f.Txt_SN, f.Lbl_Reference, f.Txt_Reference, f.Lbl_Remarks, f.Txt_Remarks,
+            f.lblFemaleBirthData, f.Txt_Name_F, f.Txt_Dt_F, f.Txt_Time_Hr_F, f.fraAMPM_F, f.cmb_Place_F,
+            f.cmbMalesRec, f.cmd_Edit_MatchMales, f.chk_SaveRecMale,
+            f.cmbFemalesRec, f.cmd_Edit_MatchFemales, f.chk_SaveRecFemale,
+            f.cmdUpdt_withoutKundli, f.chkUpdt_Whole_Rec,
+            f.lst_Major_Spheres_of_Life, f.lst_Sepecific_Sphere_of_Life
+        }
+        For Each c In fields
+            PrepareField(c)
+            flow.Controls.Add(c)
+        Next
+
+        PlaceAction(bar, f.Cmd_Refill, 16)
+        PlaceAction(bar, f.Cmd_Refresh, 210)
+        f.Cmd_OK.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        f.Cmd_Cancel.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        bar.Controls.Add(f.Cmd_OK)
+        bar.Controls.Add(f.Cmd_Cancel)
+        AddHandler bar.Resize, Sub()
+                                   f.Cmd_OK.SetBounds(bar.ClientSize.Width - 180, 12, 160, 40)
+                                   f.Cmd_Cancel.SetBounds(bar.ClientSize.Width - 300, 12, 108, 40)
+                               End Sub
+
+        f.Lbl_Choice.Visible = False
+        For Each choice As Control In f.Fra_Choice.Controls
+            If TypeOf choice Is RadioButton Then
+                AddHandler choice.Click, Sub() f.Lbl_Choice.Visible = False
+            End If
+        Next
+        WidenChoice(f.Fra_Sex, 100, 56)
+        WidenChoice(f.Fra_Time, 90, 56)
+        WidenChoice(f.Fra_Pred_Language, 72, 64)
+        LockFlowSize(f.Fra_Sex, 420, 56)
+        LockFlowSize(f.Fra_Time, 420, 56)
+        LockFlowSize(f.Fra_Pred_Language, 420, 64)
+        f.Controls.Add(flow)
+        f.Controls.Add(header)
+        f.Controls.Add(bar)
+        header.BringToFront()
+        bar.BringToFront()
+        RenameActions(f)
+        f.Cmd_OK.SetBounds(200, 12, 160, 40)
+        f.Cmd_Cancel.SetBounds(80, 12, 108, 40)
+        f.WindowState = FormWindowState.Maximized
+        f.ResumeLayout()
+        RoundTree(f)
+        flow.AutoScrollPosition = Point.Empty
+        If f.Txt_Name.CanFocus Then f.Txt_Name.Focus()
+    End Sub
+
+    Private Sub WidenChoice(box As GroupBox, radioWidth As Integer, height As Integer)
+        box.Height = height
+        Dim x = 12
+        For Each c As Control In box.Controls
+            If TypeOf c Is RadioButton Then
+                Dim opt = DirectCast(c, RadioButton)
+                opt.Appearance = Appearance.Button
+                opt.FlatStyle = FlatStyle.Flat
+                opt.FlatAppearance.BorderSize = 0
+                opt.TextAlign = ContentAlignment.MiddleCenter
+                opt.Font = Theme.FontButton
+                c.SetBounds(x, 18, radioWidth, 28)
+                StyleRadio(opt)
+                x += radioWidth + 8
+            End If
+        Next
+    End Sub
+
+    Private Sub PrepareField(c As Control)
+        c.Margin = New Padding(0, Theme.Space1, 0, Theme.Space1)
+        c.Anchor = AnchorStyles.Left
+        If TypeOf c Is TextBox AndAlso Not DirectCast(c, TextBox).Multiline Then
+            c.Width = 420
+            c.Height = 28
+        ElseIf TypeOf c Is TextBox Then
+            c.Width = 640
+            c.Height = 72
+        ElseIf TypeOf c Is ComboBox Then
+            c.MinimumSize = New Size(420, 32)
+            c.Width = 420
+        ElseIf TypeOf c Is GroupBox Then
+            c.Width = 420
+            If c.Height < 48 Then c.Height = 48
+        ElseIf TypeOf c Is ListBox Then
+            c.Width = 420
+            c.Height = 140
+        ElseIf TypeOf c Is Button Then
+            c.Width = Math.Max(c.Width, 120)
+            c.Height = 36
+        End If
+    End Sub
+
+    Private Sub LockFlowSize(c As Control, w As Integer, h As Integer)
+        c.MinimumSize = New Size(w, h)
+        c.MaximumSize = New Size(w, h)
+        c.Size = New Size(w, h)
+    End Sub
+
+    Private Sub PlaceAction(bar As Panel, btn As Button, left As Integer)
+        btn.SetBounds(left, 12, 180, 40)
+        bar.Controls.Add(btn)
+    End Sub
+
+    Private Sub RoundTree(parent As Control)
+        If parent Is Nothing OrElse parent.Controls.Count = 0 Then Return
+        Dim kids(parent.Controls.Count - 1) As Control
+        parent.Controls.CopyTo(kids, 0)
+        For Each c In kids
+            If c.HasChildren AndAlso Not TypeOf c Is RoundHost Then RoundTree(c)
+            If TypeOf c Is TextBox Then
+                WrapField(DirectCast(c, TextBox))
+            ElseIf TypeOf c Is Button Then
+                c.Font = Theme.FontButton
+                Theme.Clip(c, c.Height \ 2)
+            ElseIf TypeOf c Is ComboBox Then
+                c.Font = Theme.FontBody
+                Theme.Clip(c, Theme.RadiusControl)
+            ElseIf TypeOf c Is RadioButton Then
+                Dim opt = DirectCast(c, RadioButton)
+                opt.Font = Theme.FontButton
+                If opt.Appearance = Appearance.Button Then Theme.Clip(opt, opt.Height \ 2)
+            ElseIf TypeOf c Is CheckBox Then
+                c.Font = Theme.FontBody
+            ElseIf TypeOf c Is GroupBox Then
+                c.Font = Theme.FontSection
+                Theme.Clip(c, Theme.RadiusCard)
+            ElseIf TypeOf c Is ListBox OrElse TypeOf c Is RichTextBox Then
+                c.Font = Theme.FontBody
+                Theme.Clip(c, Theme.RadiusControl)
+            ElseIf TypeOf c Is Label AndAlso c.Font.Size < 14 Then
+                c.Font = Theme.FontLabel
+            End If
+        Next
+    End Sub
+
+    Private Sub WrapField(box As TextBox)
+        If box.Parent Is Nothing OrElse TypeOf box.Parent Is RoundHost Then Return
+        Dim parent = box.Parent
+        Dim host As New RoundHost With {
+            .Bounds = box.Bounds,
+            .Margin = box.Margin,
+            .Anchor = box.Anchor
+        }
+        Dim index = parent.Controls.GetChildIndex(box)
+        parent.Controls.Add(host)
+        parent.Controls.SetChildIndex(host, index)
+        box.BorderStyle = BorderStyle.None
+        box.Font = Theme.FontBody
+        box.BackColor = Theme.Field
+        box.ForeColor = Theme.TextPrimary
+        box.Margin = New Padding(0)
+        host.Controls.Add(box)
+        Dim w = Math.Max(box.Width, 420)
+        Dim h = If(box.Multiline, Math.Max(box.Height, 88), 40)
+        host.SetFixedSize(w, h)
+        FitField(host, box)
+        AddHandler host.Resize, Sub() FitField(host, box)
+        Theme.Clip(host, Theme.RadiusControl)
+    End Sub
+
+    Private Sub FitField(host As RoundHost, box As TextBox)
+        If box.Multiline Then
+            box.SetBounds(12, 8, Math.Max(20, host.Width - 24), Math.Max(40, host.Height - 16))
+        Else
+            Dim h = TextRenderer.MeasureText("Ag", box.Font).Height
+            box.SetBounds(12, Math.Max(6, (host.Height - h) \ 2), Math.Max(20, host.Width - 24), h)
+        End If
+    End Sub
+
+    Private Sub EnableBuffer(form As Form)
+        GetType(Control).InvokeMember("DoubleBuffered",
+            Reflection.BindingFlags.NonPublic Or Reflection.BindingFlags.Instance Or Reflection.BindingFlags.SetProperty,
+            Nothing, form, New Object() {True})
+    End Sub
+End Module

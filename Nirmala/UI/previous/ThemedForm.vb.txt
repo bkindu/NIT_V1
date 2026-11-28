@@ -1,0 +1,13 @@
+Public Class ThemedForm
+    Inherits Form
+
+    Public Sub New()
+        MyBase.New()
+        Font = Theme.FontBody
+        BackColor = Theme.Background
+        ForeColor = Theme.TextPrimary
+        DoubleBuffered = True
+        SetStyle(ControlStyles.OptimizedDoubleBuffer Or ControlStyles.AllPaintingInWmPaint, True)
+        AutoScaleMode = AutoScaleMode.Dpi
+    End Sub
+End Class

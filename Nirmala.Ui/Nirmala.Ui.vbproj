@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <StartupObject>Nirmala.Ui.Program</StartupObject>
+    <RootNamespace>Nirmala.Ui</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OptionStrict>On</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+    <ApplicationIcon>Resources\Nirmala.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\NirmalaLogo.png" LogicalName="Nirmala.Ui.NirmalaLogo.png" />
+    <EmbeddedResource Include="Resources\NirmalaAstrologyLogoNew.png" LogicalName="Nirmala.Ui.NirmalaAstrologyLogoNew.png" />
+    <EmbeddedResource Include="Resources\Nirmala.ico" LogicalName="Nirmala.Ui.Nirmala.ico" />
+    <Content Include="Assets\Branding\nit.png" Condition="Exists('Assets\Branding\nit.png')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Branding\nit.ico" Condition="Exists('Assets\Branding\nit.ico')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+  </ItemGroup>
+
+</Project>

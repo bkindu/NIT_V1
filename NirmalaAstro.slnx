@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Nirmala/Nirmala.vbproj" />
+  <Project Path="Nirmala.Ui/Nirmala.Ui.vbproj" />
+  <Project Path="Nirmala.Tests/Nirmala.Tests.vbproj" />
+</Solution>
+

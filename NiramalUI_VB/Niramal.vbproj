@@ -1,0 +1,13 @@
+\xEF\xBB\xBF<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Demo project. For .NET Framework use <TargetFramework>net48</TargetFramework> and remove nothing else.
+       For your existing project, just add the .vb files from the UI folder. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Niramal</RootNamespace>
+    <StartupObject>Sub Main</StartupObject>
+    <MyType>Custom</MyType>
+    <OptionStrict>Off</OptionStrict>
+  </PropertyGroup>
+</Project>

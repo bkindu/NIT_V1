@@ -1,0 +1,25 @@
+{
+  "houses": [
+    { "no": 1, "title": "Self", "description": "Health, Body, Nature, Personality" },
+    { "no": 2, "title": "Money", "description": "Family (Kutumb), Speech (Vani), Food (Khan-Pan)" },
+    { "no": 3, "title": "Siblings", "description": "Courage, Communication, Throat/Lungs/Ear" },
+    { "no": 4, "title": "Home", "description": "Property, Mother, Comfort, Vehicle, Education, Heart/Chest" },
+    { "no": 5, "title": "Children", "description": "Intelligence, Hobby/Creativity, Love, Stomach" },
+    { "no": 6, "title": "Enemy", "description": "Debt, Disease, Nanake, Naukar, Gulami, Court-case" },
+    { "no": 7, "title": "Married life", "description": "Partners, Kidney" },
+    { "no": 8, "title": "Legacy", "description": "Pension, Insurance, Klank/Khoon-kharaba/Mrityu-tulya kasht" },
+    { "no": 9, "title": "Luck", "description": "Beliefs/Religion/Guru-kripa, Videsh-yatra" },
+    { "no": 10, "title": "Career", "description": "Father, Social-status, Fame" },
+    { "no": 11, "title": "Gains (Labh)", "description": "Friends, Desires/Ambitions" },
+    { "no": 12, "title": "Expenditure", "description": "Losses, Dadake, Gupt-shatru/Chinta, Jail, Eye" }
+  ],
+  "planets": [
+    { "index": 2, "code": "SUR", "name": "Suraj", "description": "Father, king, power, vitality, heart" },
+    { "index": 3, "code": "CHA", "name": "Chandrma", "description": "Mother, mind/inner-self, chest, travels, liquids" },
+    { "index": 4, "code": "MGL", "name": "Mangal", "description": "Brother, energy, enemy, land, surgery (Rakt-paat)" },
+    { "index": 5, "code": "BUD", "name": "Budh", "description": "Mama, Vidya-Vani-Padhai-Likhai-Chhapai, business, nerves" },
+    { "index": 6, "code": "GUR", "name": "Guru", "description": "Children, finance, Guru, wisdom, luck, cough" },
+    { "index": 7, "code": "SUK", "name": "Shukar", "description": "Wife/husband, luxury, art/music/beauty, kidney" },
+    { "index": 8, "code": "SAN", "name": "Shani", "description": "Aged persons, Gulami, sorrows, joints/bones/chronic" }
+  ]
+}

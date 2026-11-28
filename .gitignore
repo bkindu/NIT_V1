@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+_testout/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# Generated report/output files written at runtime
+Text_Ganit.Txt
+Phaladesh.Txt
+MatchRecMale.Txt
+MatchRecFemale.Txt
+Refill_Horo.Txt
+Refill_Match.Txt
+*.log
+TestResults/
+
+# Local tooling
+.cursor/plans/
