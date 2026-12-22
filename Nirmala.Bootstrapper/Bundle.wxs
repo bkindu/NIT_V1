@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+
+  <Bundle Name="NirmalaAstro"
+          Manufacturer="Nirmala"
+          Version="$(ProductVersion)"
+          UpgradeCode="ED85A24E-624B-4C99-8564-8180D8731301"
+          IconSourceFile="..\Nirmala.Ui\Resources\Nirmala.ico">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+          LicenseUrl="https://www.microsoft.com/legal/termsOfUse"
+          Theme="hyperlinkLicense"
+          ShowVersion="yes" />
+    </BootstrapperApplication>
+
+    <Chain>
+      <!-- SQL Server 2022 Express LocalDB (machine-wide). -->
+      <MsiPackage Id="SqlLocalDB"
+                  SourceFile="!(bindpath.redist)SqlLocalDB.msi"
+                  DisplayName="SQL Server LocalDB"
+                  Vital="yes"
+                  ForcePerMachine="yes"
+                  Visible="no">
+        <MsiProperty Name="IACCEPTSQLLOCALDBLICENSETERMS" Value="YES" />
+      </MsiPackage>
+
+      <!-- App + NirmalaDB restore (per-user). Built by Nirmala.Setup. -->
+      <MsiPackage Id="NirmalaAstro"
+                  SourceFile="$(Nirmala.Setup.TargetPath)"
+                  DisplayName="NirmalaAstro"
+                  Vital="yes" />
+    </Chain>
+  </Bundle>
+
+</Wix>

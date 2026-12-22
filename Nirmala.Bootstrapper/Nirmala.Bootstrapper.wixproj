@@ -1,0 +1,25 @@
+<Project Sdk="WixToolset.Sdk/6.0.0">
+
+  <PropertyGroup>
+    <OutputType>Bundle</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersion>1.0.0</ProductVersion>
+    <LocalDbDir>$(MSBuildProjectDirectory)\..\setup\redist\</LocalDbDir>
+    <DefineConstants>ProductVersion=$(ProductVersion)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <BindPath Include="$(LocalDbDir)" BindName="redist" />
+    <PackageReference Include="WixToolset.Bal.wixext" Version="6.0.0" />
+    <ProjectReference Include="..\Nirmala.Setup\Nirmala.Setup.wixproj" />
+  </ItemGroup>
+
+  <Target Name="EnsureLocalDbMsi" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <_LocalDbMsi>$([System.IO.Path]::GetFullPath('$(LocalDbDir)SqlLocalDB.msi'))</_LocalDbMsi>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_LocalDbMsi)')"
+           Text="Missing $(_LocalDbMsi). Run setup\Build-Setup.ps1 once (downloads SqlLocalDB.msi), or copy it into setup\redist." />
+  </Target>
+
+</Project>

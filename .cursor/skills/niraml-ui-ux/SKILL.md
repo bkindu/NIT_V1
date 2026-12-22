@@ -145,7 +145,7 @@ rg -n "\.Location *= *New Point|SizeType\.Absolute|SetBounds\(" --glob "*View*.v
 rg -n "Theme\.TextPrimary|BorderStyle\.(FixedSingle|Fixed3D)|FlatStyle\.|MessageBox\.Show" --glob "*.vb"
 rg -in "blue" --glob "*.vb"
 ```
-Then: build 0 errors and 0 new warnings; same 15 modules in tab strip and sidebar; no duplicate `Header()/Footer()/FieldBlock()/StyleGrid()`; screen checked at 100/125/150% DPI and 1280x720 with no clipping or inner scrollbars. Report results as a 5-line table (gate, before, after). Allowed exceptions: `ReportInk` (legacy print colours Red/Blue/Magenta/Black) and `Theme.vb`.
+Then: build 0 errors and 0 new warnings; Home + the same 15 modules in tab strip and sidebar (collapsed sidebar shows icons with tooltips); Home and Panchang are full width, entry forms and report sheets keep their max width; no duplicate `Header()/Footer()/FieldBlock()/StyleGrid()`; screen checked at 100/125/150% DPI and 1280x720 with no clipping or inner scrollbars. Report results as a 5-line table (gate, before, after). Allowed exceptions: `ReportInk` (legacy print colours Red/Blue/Magenta/Black) and `Theme.vb`.
 
 ## 11. Anti-patterns to reject on sight
 

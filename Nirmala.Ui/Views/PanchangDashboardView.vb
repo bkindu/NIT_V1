@@ -15,10 +15,12 @@ Public Class PanchangDashboardView
     Private ReadOnly _header As New ReportHeader("Panchang")
     Private ReadOnly _chip As New Label()
     Private ReadOnly _limbs As New ReportDataTable()
+    Private ReadOnly _kaal As New ReportDataTable()
     Private ReadOnly _times As New KeyValueTable()
     Private ReadOnly _terms As New KeyValueTable()
     Private ReadOnly _limbsSection As New ReportSection("Five limbs of the day")
-    Private ReadOnly _timesSection As New ReportSection("Sun and special times")
+    Private ReadOnly _kaalSection As New ReportSection("Kaal and muhurat")
+    Private ReadOnly _timesSection As New ReportSection("Sun and Moon")
     Private ReadOnly _termsSection As New ReportSection("Calendar terms")
     Private ReadOnly _chaturSection As New ReportSection("Chatur-Ghatika")
     Private ReadOnly _doshaSection As New ReportSection("Dosha")
@@ -41,8 +43,10 @@ Public Class PanchangDashboardView
         _place.Text = FormDefaults.Patiala(places)
         _date.Text = FormDefaults.Today()
         AddHandler _place.PlaceRequested, Sub(line As String) RaiseEvent PlaceRequested(line)
-        _limbs.SetColumns(New String() {"Element", "Name", "Ends at"})
+        _limbs.SetColumns(PanchangRows.LimbColumns)
+        _kaal.SetColumns(PanchangRows.KaalColumns)
         _limbsSection.SetBody(_limbs)
+        _kaalSection.SetBody(_kaal)
         _timesSection.SetBody(_times)
         _termsSection.SetBody(_terms)
         _chaturSection.SetBody(New NoteBox("No day parts for this vaar.", False))
@@ -52,6 +56,7 @@ Public Class PanchangDashboardView
         page.SetHeader(_header)
         page.Add(Filters())
         page.Add(_limbsSection)
+        page.Add(_kaalSection)
         page.Add(New ReportSplit(_timesSection, _termsSection))
         page.Add(_chaturSection)
         page.Add(_doshaSection)
@@ -180,6 +185,10 @@ Public Class PanchangDashboardView
         If stored IsNot Nothing Then
             _snap = stored
             _chip.Text = If(stored.Source = "", "", stored.Source)
+            If Not stored.HasTimes AndAlso _math IsNot Nothing AndAlso _math.Day IsNot Nothing Then
+                Dim calculated = _math.Day(day, _place.Text)
+                If calculated IsNot Nothing AndAlso calculated.Error = "" Then stored.CopyTimesFrom(calculated)
+            End If
         ElseIf _math IsNot Nothing AndAlso _math.Day IsNot Nothing Then
             _snap = _math.Day(day, _place.Text)
             _chip.Text = "CALCULATED"
@@ -201,27 +210,13 @@ Public Class PanchangDashboardView
 
     Private Sub ShowDay(day As Date)
         _header.Subject = day.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture) & " · " & PlaceCaption(_place.Text)
-        Dim vaarName = HinduVaar.Name(_snap.Vaar)
-        Dim vaarHint = ""
-        If vaarName = "" Then
-            vaarName = day.ToString("dddd", CultureInfo.InvariantCulture)
-            vaarHint = "Derived from the date"
-        End If
-        Dim rows As New List(Of ReportRow)()
-        rows.Add(Limb("Tithi", _snap.Tithi, _snap.TithiEnd, ""))
-        rows.Add(Limb("Nakshatra", _snap.Nakshatra, _snap.NakshatraEnd, ""))
-        rows.Add(Limb("Yoga", _snap.Yoga, _snap.YogaEnd, ""))
-        rows.Add(Limb("Karan", _snap.Karan, _snap.KaranEnd, ""))
-        rows.Add(Limb("Vaar", vaarName, "", vaarHint))
-        _limbs.SetRows(rows)
-        _times.SetRows(New KeyValuePair(Of String, String)() {
-            Pair("Sunrise", _snap.Sunrise),
-            Pair("Sunset", _snap.Sunset),
-            Pair("Abhijit", _snap.Abhijit),
-            Pair("Rahu Kaal", _snap.RahuKaal),
-            Pair("Dinman", _snap.Dinman),
-            Pair("Ishatkal", _snap.Ishatkal)
-        })
+        Dim now = Date.Now
+        _limbsSection.Note = If(_snap.HasTimes, "Times are local clock time", "Start times are not available for this day")
+        _limbs.SetRows(PanchangRows.Limbs(_snap, day, now))
+        _kaal.SetRows(PanchangRows.Kaal(_snap, now))
+        Dim sunMoon = PanchangRows.SunMoon(_snap)
+        sunMoon.Add(Pair("Ishatkal", _snap.Ishatkal))
+        _times.SetRows(sunMoon)
         Dim chandra = _snap.ChandraMasa
         If chandra = "" Then
             Try
@@ -232,7 +227,6 @@ Public Class PanchangDashboardView
         End If
         _terms.SetRows(New KeyValuePair(Of String, String)() {
             Pair("Paksha", _snap.Paksha),
-            Pair("Moon sign", _snap.Rashi),
             Pair("Vikrami Samvat", _snap.Samvat),
             Pair("Saka", _snap.Saka),
             Pair("Ayan", _snap.Ayan),
@@ -245,15 +239,6 @@ Public Class PanchangDashboardView
         ShowDosha(day)
         ShowCalendar(day)
     End Sub
-
-    Private Shared Function Limb(element As String, name As String, ends As String, hint As String) As ReportRow
-        Return New ReportRow With {
-            .Cells = New String() {element, name, ends},
-            .Hint = hint,
-            .HintColumn = 1,
-            .RightAlign = New Boolean() {False, False, True}
-        }
-    End Function
 
     Private Shared Function Pair(label As String, value As String) As KeyValuePair(Of String, String)
         Return New KeyValuePair(Of String, String)(label, If(value, ""))
@@ -320,7 +305,6 @@ Public Class PanchangDashboardView
         Dim names = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"}
         index = 0
         While index < 7
-            grid.RowStyles.Add(New RowStyle(SizeType.Absolute, Theme.Px(Me, 32)))
             grid.Controls.Add(New Label With {.Text = names(index), .Font = Theme.ReportLabel, .ForeColor = Theme.TextMuted, .TextAlign = ContentAlignment.MiddleCenter, .Dock = DockStyle.Fill}, index, 0)
             index += 1
         End While
@@ -330,7 +314,6 @@ Public Class PanchangDashboardView
         Dim number = 1
         Dim days = Date.DaysInMonth(day.Year, day.Month)
         While number <= days
-            If grid.RowStyles.Count <= row Then grid.RowStyles.Add(New RowStyle(SizeType.Absolute, Theme.Px(Me, 32)))
             Dim cell As New Label With {.Text = number.ToString(CultureInfo.InvariantCulture), .TextAlign = ContentAlignment.MiddleCenter, .Dock = DockStyle.Fill, .Font = Theme.Body, .Margin = New Padding(4)}
             If number = day.Day Then
                 cell.BackColor = Theme.Primary
@@ -346,7 +329,13 @@ Public Class PanchangDashboardView
             End If
             number += 1
         End While
-        grid.Height = Theme.Px(Me, 32) * (row + 1)
+        Dim lines = If(column = 0, row, row + 1)
+        grid.RowCount = lines
+        grid.RowStyles.Clear()
+        For line = 1 To lines
+            grid.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F / lines))
+        Next
+        grid.Height = Theme.Px(Me, 32) * lines
         _monthSection.SetBody(grid)
     End Sub
 
@@ -377,8 +366,12 @@ Public Class PanchangDashboardView
         model.Rows.Add(New String() {"Moon sign", _snap.Rashi})
         model.Rows.Add(New String() {"Sunrise", _snap.Sunrise})
         model.Rows.Add(New String() {"Sunset", _snap.Sunset})
+        If _snap.Moonrise <> "" Then model.Rows.Add(New String() {"Moonrise", _snap.Moonrise})
+        If _snap.Moonset <> "" Then model.Rows.Add(New String() {"Moonset", _snap.Moonset})
         model.Rows.Add(New String() {"Abhijit", _snap.Abhijit})
         model.Rows.Add(New String() {"Rahu Kaal", _snap.RahuKaal})
+        If _snap.Gulika <> "" Then model.Rows.Add(New String() {"Gulika Kaal", _snap.Gulika})
+        If _snap.Yamaganda <> "" Then model.Rows.Add(New String() {"Yamaganda", _snap.Yamaganda})
         model.Rows.Add(New String() {"Dinman", _snap.Dinman})
         model.Rows.Add(New String() {"Ishatkal", _snap.Ishatkal})
         Return model

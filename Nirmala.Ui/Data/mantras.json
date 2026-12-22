@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "mantras": [
+    {
+      "id": 1,
+      "day": "Sunday",
+      "deity": "Surya",
+      "title": "Surya Beej Mantra",
+      "sanskrit": "ॐ घृणिः सूर्याय नमः",
+      "transliteration": "Om Ghrinih Suryaya Namah",
+      "meaning": "Salutations to the Sun God.",
+      "benefit": "Vitality, confidence, success, good health.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 2,
+      "day": "Monday",
+      "deity": "Shiva",
+      "title": "Panchakshari Mantra",
+      "sanskrit": "ॐ नमः शिवाय",
+      "transliteration": "Om Namah Shivaya",
+      "meaning": "I bow to Lord Shiva.",
+      "benefit": "Peace of mind, emotional balance, inner strength.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 3,
+      "day": "Tuesday",
+      "deity": "Hanuman",
+      "title": "Hanuman Mantra",
+      "sanskrit": "ॐ हनुमते नमः",
+      "transliteration": "Om Hanumate Namah",
+      "meaning": "Salutations to Lord Hanuman.",
+      "benefit": "Courage, protection, removal of fear.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 4,
+      "day": "Wednesday",
+      "deity": "Ganesha",
+      "title": "Ganesha Beej Mantra",
+      "sanskrit": "ॐ गं गणपतये नमः",
+      "transliteration": "Om Gam Ganapataye Namah",
+      "meaning": "Salutations to Lord Ganesha, remover of obstacles.",
+      "benefit": "New beginnings, wisdom, removal of obstacles.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 5,
+      "day": "Thursday",
+      "deity": "Vishnu",
+      "title": "Vasudeva Mantra",
+      "sanskrit": "ॐ नमो भगवते वासुदेवाय",
+      "transliteration": "Om Namo Bhagavate Vasudevaya",
+      "meaning": "I bow to Lord Vasudeva, the Supreme Being.",
+      "benefit": "Wisdom, prosperity, protection, spiritual growth.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 6,
+      "day": "Friday",
+      "deity": "Lakshmi",
+      "title": "Mahalakshmi Mantra",
+      "sanskrit": "ॐ श्रीं महालक्ष्म्यै नमः",
+      "transliteration": "Om Shreem Mahalakshmyai Namah",
+      "meaning": "Salutations to Goddess Mahalakshmi.",
+      "benefit": "Wealth, abundance, harmony in family.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 7,
+      "day": "Saturday",
+      "deity": "Shani",
+      "title": "Shani Beej Mantra",
+      "sanskrit": "ॐ शं शनैश्चराय नमः",
+      "transliteration": "Om Sham Shanaishcharaya Namah",
+      "meaning": "Salutations to Lord Shani.",
+      "benefit": "Discipline, relief from Saturn's difficulties, patience.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 8,
+      "day": "Any",
+      "deity": "Savitr",
+      "title": "Gayatri Mantra",
+      "sanskrit": "ॐ भूर्भुवः स्वः । तत्सवितुर्वरेण्यं । भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥",
+      "transliteration": "Om Bhur Bhuvah Svah, Tat Savitur Varenyam, Bhargo Devasya Dhimahi, Dhiyo Yo Nah Prachodayat",
+      "meaning": "We meditate on the divine light of the Sun; may it inspire our intellect.",
+      "benefit": "Clarity of mind, focus, spiritual illumination.",
+      "count": 108,
+      "audio": ""
+    },
+    {
+      "id": 9,
+      "day": "Any",
+      "deity": "Shiva",
+      "title": "Mahamrityunjaya Mantra",
+      "sanskrit": "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् । उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॥",
+      "transliteration": "Om Tryambakam Yajamahe Sugandhim Pushtivardhanam, Urvarukamiva Bandhanan Mrityor Mukshiya Mamritat",
+      "meaning": "We worship the three-eyed Lord who nourishes all; may he free us from fear of death and bondage.",
+      "benefit": "Healing, protection, fearlessness.",
+      "count": 108,
+      "audio": ""
+    }
+  ]
+}

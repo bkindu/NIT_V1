@@ -17,6 +17,9 @@ Public NotInheritable Class Theme
     Public Const TitleBarHeight As Integer = 48
     Public Const StatusBarHeight As Integer = 32
     Public Const SidebarMinWidth As Integer = 220
+    Public Const SidebarCollapsedWidth As Integer = 56
+    Public Const ZodiacCardWidth As Integer = 184
+    Public Const MantraCardMinHeight As Integer = 260
     Public Const InputHeight As Integer = 36
     Public Const ButtonHeight As Integer = 36
     Public Const PagePadding As Integer = 24
@@ -99,6 +102,10 @@ Public NotInheritable Class Theme
     Public Shared ReadOnly Mono As New Font("Courier New", 9.0F, FontStyle.Regular)
     ''' <summary>Legacy report text when the print is bold.</summary>
     Public Shared ReadOnly MonoBold As New Font("Courier New", 9.0F, FontStyle.Bold)
+    ''' <summary>Sanskrit and Hindi (Devanagari) text such as mantras and rashi names.</summary>
+    Public Shared ReadOnly Devanagari As New Font("Nirmala UI", 15.0F, FontStyle.Regular)
+    ''' <summary>Short Devanagari labels on small cards.</summary>
+    Public Shared ReadOnly DevanagariSmall As New Font("Nirmala UI", 11.0F, FontStyle.Regular)
 
     Private Shared _iconFamily As String = ""
 
@@ -199,4 +206,9 @@ Public NotInheritable Class Glyph
     Public Const ZoomIn As String = ChrW(&HE8A3)
     Public Const ZoomOut As String = ChrW(&HE71F)
     Public Const Leave As String = ChrW(&HE7E8)
+    Public Const Menu As String = ChrW(&HE700)
+    Public Const Home As String = ChrW(&HE80F)
+    Public Const Shuffle As String = ChrW(&HE8B1)
+    Public Const Flip As String = ChrW(&HE8AB)
+    Public Const Play As String = ChrW(&HE768)
 End Class

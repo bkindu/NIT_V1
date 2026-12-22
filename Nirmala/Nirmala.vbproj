@@ -8,6 +8,8 @@
     <StartupObject>Sub Main</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\Nirmala.Ui\Resources\Nirmala.ico</ApplicationIcon>
+    <!-- App.config is both SDK-transformed and copied as Nirmala.dll.config; allow publish. -->
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
   <ItemGroup>

@@ -6,8 +6,9 @@ Imports Xunit
 Public Class PanchangRulesTests
 
     <Fact>
-    Public Sub Startup_StaysDetailed()
-        Assert.Equal(AppMenus.DetailedKey, AppMenus.TopOrder()(0).Key)
+    Public Sub Menu_StartsWithHomeThenDetailed()
+        Assert.Equal(AppMenus.HomeKey, AppMenus.TopOrder()(0).Key)
+        Assert.Equal(AppMenus.DetailedKey, AppMenus.TopOrder()(1).Key)
         Assert.Contains(AppMenus.PanchangKey, AppMenus.TopOrder().Select(Function(item) item.Key))
     End Sub
 

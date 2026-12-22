@@ -24,6 +24,9 @@
     <Content Include="Assets\Branding\nit.ico" Condition="Exists('Assets\Branding\nit.ico')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Data\mantras.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

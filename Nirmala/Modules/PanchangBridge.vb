@@ -3,6 +3,8 @@ Imports System.Globalization
 ''' <summary>Reads one day through the existing astronomy routines. Formulas stay in those routines.</summary>
 Public NotInheritable Class PanchangBridge
     Private Shared _rules As Muhurat
+    ' SunRiseSetTimeZST only steps back to the previous sunrise, so the search must start after sunrise.
+    Private Const SearchHour As Double = 12.0R
 
     Private Sub New()
     End Sub
@@ -13,7 +15,7 @@ Public NotInheritable Class PanchangBridge
             Dim snap As New Nirmala.Ui.PanchangSnapshot With {.Date = day.Date, .PlaceLine = If(placeLine, "")}
             If Not ApplyPlace(placeLine, snap) Then Return snap
             dtBirth = day.Date
-            Dim jd = DT2JDF(day.Date, 6, dTimeZone, sCountry, sSummerTime)
+            Dim jd = DT2JDF(day.Date, SearchHour, dTimeZone, sCountry, sSummerTime)
             SunRiseSetTimeZST(jd, dLatt, dLong, dTimeZone, sSummerTime)
             FnPanchang(dJDFsr, dSunRiseTime, dLong, dLatt, dTimeZone, sSummerTime)
             Fill(snap, day.Date)
@@ -31,7 +33,7 @@ Public NotInheritable Class PanchangBridge
             Dim snap As New Nirmala.Ui.PanchangSnapshot()
             If Not ApplyPlace(placeLine, snap) Then Return 0
             dtBirth = day.Date
-            Dim jd = DT2JDF(day.Date, 6, dTimeZone, sCountry, sSummerTime)
+            Dim jd = DT2JDF(day.Date, SearchHour, dTimeZone, sCountry, sSummerTime)
             SunRiseSetTimeZST(jd, dLatt, dLong, dTimeZone, sSummerTime)
             Return VaarAnkHindu(dJDFsr, dSunRiseTime, dLong, dLatt, dTimeZone, sSummerTime)
         Catch
@@ -132,6 +134,7 @@ Public NotInheritable Class PanchangBridge
             }
             snap.Parts.Add(part)
         Next
+        PanchangTimes.FillTimes(snap, day, dJDFsr, dSunRiseTime, dSunSetTime, dLatt, dLong, dTimeZone)
     End Sub
 
     Private Shared Function EndLabel(day As Date, ending As Double) As String

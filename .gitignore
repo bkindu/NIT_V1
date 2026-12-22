@@ -20,3 +20,6 @@ TestResults/
 
 # Local tooling
 .cursor/plans/
+
+# Shippable installer zip (rebuild with setup\Build-Setup.ps1)
+NirmalaAstro-Setup-*.zip

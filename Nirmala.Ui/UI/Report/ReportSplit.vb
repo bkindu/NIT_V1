@@ -1,15 +1,23 @@
+Imports System
 Imports System.Drawing
 Imports System.Windows.Forms
 
-''' <summary>Two equal columns. Below 1100 px the right block moves under the left.</summary>
+''' <summary>Two columns (equal by default). Below 1100 px the right block moves under the left.</summary>
 Public Class ReportSplit
     Inherits TableLayoutPanel
 
     Private ReadOnly _left As Control
     Private ReadOnly _right As Control
+    Private ReadOnly _leftPercent As Single
     Private _stacked As Boolean
 
     Public Sub New(left As Control, right As Control)
+        Me.New(left, right, 50.0F)
+    End Sub
+
+    ''' <summary>Left column takes <paramref name="leftPercent"/> of the width; the right column the rest.</summary>
+    Public Sub New(left As Control, right As Control, leftPercent As Single)
+        _leftPercent = Math.Max(10.0F, Math.Min(90.0F, leftPercent))
         _left = left
         _right = right
         AutoSize = True
@@ -18,8 +26,8 @@ Public Class ReportSplit
         ColumnCount = 2
         RowCount = 1
         BackColor = Theme.Window
-        ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50))
-        ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50))
+        ColumnStyles.Add(New ColumnStyle(SizeType.Percent, _leftPercent))
+        ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F - _leftPercent))
         RowStyles.Add(New RowStyle(SizeType.AutoSize))
         If left IsNot Nothing Then
             left.Dock = DockStyle.Top
@@ -50,8 +58,8 @@ Public Class ReportSplit
                 _right.Margin = New Padding(0, 12, 0, 0)
             End If
         Else
-            ColumnStyles(0) = New ColumnStyle(SizeType.Percent, 50)
-            ColumnStyles(1) = New ColumnStyle(SizeType.Percent, 50)
+            ColumnStyles(0) = New ColumnStyle(SizeType.Percent, _leftPercent)
+            ColumnStyles(1) = New ColumnStyle(SizeType.Percent, 100.0F - _leftPercent)
             If _left IsNot Nothing Then SetColumnSpan(_left, 1)
             If _right IsNot Nothing Then
                 SetColumnSpan(_right, 1)

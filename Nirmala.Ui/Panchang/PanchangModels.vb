@@ -36,6 +36,120 @@ Public Class PanchangSnapshot
     Public Property ChandraMasa As String = ""
     Public Property Source As String = ""
     Public Property Parts As New List(Of PanchangPart)()
+    Public Property TithiSpan As New PanchangSpan()
+    Public Property NakshatraSpan As New PanchangSpan()
+    Public Property YogaSpan As New PanchangSpan()
+    Public Property Karanas As New List(Of PanchangSpan)()
+    Public Property TithiStart As String = ""
+    Public Property NakshatraStart As String = ""
+    Public Property YogaStart As String = ""
+    Public Property NakshatraPada As Integer
+    Public Property NakshatraLord As String = ""
+    Public Property VaarLord As String = ""
+    Public Property SunSign As String = ""
+    ''' <summary>Rashi number 1..12 of the Moon at sunrise. 0 when not calculated.</summary>
+    Public Property MoonSignNo As Integer
+    ''' <summary>Rashi number 1..12 of the Sun at sunrise. 0 when not calculated.</summary>
+    Public Property SunSignNo As Integer
+    Public Property Moonrise As String = ""
+    Public Property Moonset As String = ""
+    Public Property MoonriseAt As Date?
+    Public Property MoonsetAt As Date?
+    Public Property RahuKaalExact As String = ""
+    Public Property Gulika As String = ""
+    Public Property Yamaganda As String = ""
+    Public Property RahuKaalSpan As New PanchangSpan()
+    Public Property GulikaSpan As New PanchangSpan()
+    Public Property YamagandaSpan As New PanchangSpan()
+    Public Property AbhijitSpan As New PanchangSpan()
+
+    ''' <summary>True when the start/end times were calculated for this day.</summary>
+    Public ReadOnly Property HasTimes As Boolean
+        Get
+            Return TithiSpan IsNot Nothing AndAlso TithiSpan.Start.HasValue
+        End Get
+    End Property
+
+    ''' <summary>Copies the calculated start/end, moon and kaal values from another snapshot of the same day.</summary>
+    Public Sub CopyTimesFrom(other As PanchangSnapshot)
+        If other Is Nothing OrElse Not other.HasTimes Then Return
+        TithiSpan = other.TithiSpan
+        NakshatraSpan = other.NakshatraSpan
+        YogaSpan = other.YogaSpan
+        Karanas = other.Karanas
+        TithiStart = other.TithiStart
+        NakshatraStart = other.NakshatraStart
+        YogaStart = other.YogaStart
+        NakshatraPada = other.NakshatraPada
+        NakshatraLord = other.NakshatraLord
+        VaarLord = other.VaarLord
+        SunSign = other.SunSign
+        MoonSignNo = other.MoonSignNo
+        SunSignNo = other.SunSignNo
+        Moonrise = other.Moonrise
+        Moonset = other.Moonset
+        MoonriseAt = other.MoonriseAt
+        MoonsetAt = other.MoonsetAt
+        RahuKaalExact = other.RahuKaalExact
+        Gulika = other.Gulika
+        Yamaganda = other.Yamaganda
+        RahuKaalSpan = other.RahuKaalSpan
+        GulikaSpan = other.GulikaSpan
+        YamagandaSpan = other.YamagandaSpan
+        AbhijitSpan = other.AbhijitSpan
+    End Sub
+End Class
+
+''' <summary>A named period with local start and end. Empty times mean "not calculated".</summary>
+Public Class PanchangSpan
+    Public Property Name As String = ""
+    Public Property Start As Date?
+    Public Property [End] As Date?
+
+    ''' <summary>True when the moment falls inside the period.</summary>
+    Public Function Contains(moment As Date) As Boolean
+        Return Start.HasValue AndAlso [End].HasValue AndAlso moment >= Start.Value AndAlso moment < [End].Value
+    End Function
+
+    ''' <summary>"dd.mm, hh:mm" of the start, or empty.</summary>
+    Public ReadOnly Property StartText As String
+        Get
+            Return PanchangClock.Stamp(Start)
+        End Get
+    End Property
+
+    ''' <summary>"dd.mm, hh:mm" of the end, or empty.</summary>
+    Public ReadOnly Property EndText As String
+        Get
+            Return PanchangClock.Stamp([End])
+        End Get
+    End Property
+
+    ''' <summary>"hh:mm to hh:mm", or empty.</summary>
+    Public ReadOnly Property ClockText As String
+        Get
+            If Not Start.HasValue OrElse Not [End].HasValue Then Return ""
+            Return PanchangClock.Time(Start) & " to " & PanchangClock.Time([End])
+        End Get
+    End Property
+End Class
+
+''' <summary>Display formats for panchang times.</summary>
+Public NotInheritable Class PanchangClock
+    Private Sub New()
+    End Sub
+
+    ''' <summary>"dd.mm, hh:mm" (24-hour), or empty.</summary>
+    Public Shared Function Stamp(value As Date?) As String
+        If Not value.HasValue Then Return ""
+        Return value.Value.ToString("dd.MM, HH:mm", Globalization.CultureInfo.InvariantCulture)
+    End Function
+
+    ''' <summary>"hh:mm" (24-hour), or empty.</summary>
+    Public Shared Function Time(value As Date?) As String
+        If Not value.HasValue Then Return ""
+        Return value.Value.ToString("HH:mm", Globalization.CultureInfo.InvariantCulture)
+    End Function
 End Class
 
 ''' <summary>One Chatur-Ghatika day part.</summary>

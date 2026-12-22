@@ -4,7 +4,12 @@ Imports Microsoft.Data.SqlClient
 
 ''' <summary>Reads place lines in the legacy comma format. Does not rewrite the place file.</summary>
 Public NotInheritable Class PlaceCatalog
-    Public Const ConnectionText As String = "Server=(localdb)\MSSQLLocalDB;Database=NirmalaDB;Integrated Security=True;TrustServerCertificate=True;"
+    ''' <summary>Same NirmalaDB connection as modDB / PanchangDb (App.config).</summary>
+    Public Shared ReadOnly Property ConnectionText As String
+        Get
+            Return PanchangDb.ConnectionString()
+        End Get
+    End Property
 
     Private Shared _cachedLines As IReadOnlyList(Of String)
 

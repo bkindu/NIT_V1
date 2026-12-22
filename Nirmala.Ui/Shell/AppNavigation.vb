@@ -6,6 +6,7 @@ Public NotInheritable Class AppMenus
     Private Sub New()
     End Sub
 
+    Public Const HomeKey As String = "home"
     Public Const DetailedKey As String = "detailed"
     Public Const MediumKey As String = "medium"
     Public Const KundliKey As String = "kundli"
@@ -22,9 +23,10 @@ Public NotInheritable Class AppMenus
     Public Const GraphKey As String = "graph"
     Public Const SearchKey As String = "search"
 
-    ''' <summary>Top module row.</summary>
+    ''' <summary>Side menu and top module row: Home, then the 15 modules.</summary>
     Public Shared Function TopOrder() As IReadOnlyList(Of SideItem)
         Return New SideItem() {
+            Item(HomeKey, "Home", Glyph.Home, True),
             Item(DetailedKey, "Detailed Horoscope", Glyph.Star, True),
             Item(MediumKey, "Medium Horoscope", Glyph.Document, True),
             Item(KundliKey, "Kundli", Glyph.Star, True),
@@ -43,7 +45,7 @@ Public NotInheritable Class AppMenus
         }
     End Function
 
-    ''' <summary>Left rail. Same 15 modules as the top strip, in the same order.</summary>
+    ''' <summary>Left rail. Same list as the top strip, in the same order.</summary>
     Public Shared Function EntryRail() As IReadOnlyList(Of SideItem)
         Return TopOrder()
     End Function

@@ -2,5 +2,6 @@
   <Project Path="Nirmala/Nirmala.vbproj" />
   <Project Path="Nirmala.Ui/Nirmala.Ui.vbproj" />
   <Project Path="Nirmala.Tests/Nirmala.Tests.vbproj" />
+  <Project Path="Nirmala.Setup/Nirmala.Setup.wixproj" />
+  <Project Path="Nirmala.Bootstrapper/Nirmala.Bootstrapper.wixproj" />
 </Solution>
-

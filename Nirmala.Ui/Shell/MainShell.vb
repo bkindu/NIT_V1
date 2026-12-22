@@ -1,8 +1,8 @@
-Imports System.Collections.Generic
+﻿Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.Windows.Forms
 
-''' <summary>Application window: blue title bar, one side menu, one content page, and the status bar.</summary>
+''' <summary>Application window: title bar, menu bar, one collapsible side menu, one content page, and the status bar.</summary>
 Public Class MainShell
     Inherits ChromeForm
 
@@ -44,10 +44,12 @@ Public Class MainShell
 
     Private _shownReport As String = ""
 
-    ''' <summary>Opens on the Detailed Horoscope entry screen.</summary>
+    Private _collapseItem As ToolStripMenuItem
+
+    ''' <summary>Opens on the Home page.</summary>
     Public Sub New()
         UseCustomChrome()
-        Caption = "Niraml V2 — Data Entry Sheet"
+        Caption = "Niraml V2 — Home"
         WindowState = FormWindowState.Maximized
         Dim loaded As IReadOnlyList(Of String)
         Try
@@ -57,46 +59,58 @@ Public Class MainShell
         End Try
         _places = loaded
         _menu.Dock = DockStyle.Left
-        _menu.Width = Theme.SidebarMinWidth
+        _menu.Collapsed = UiPrefs.GetFlag(UiPrefs.SidebarCollapsedKey, False)
+        _menu.Width = _menu.ExpectedWidth()
         _pages.Dock = DockStyle.Fill
         _pages.BackColor = Theme.Window
         _pages.Controls.Add(_loader)
-        TitleBar.Dock = DockStyle.None
-        ContentHost.Dock = DockStyle.None
-        _status.Dock = DockStyle.None
-        _mainMenu.Dock = DockStyle.None
-        _mainMenu.AutoSize = False
-        _nav.Dock = DockStyle.None
         ContentHost.Controls.Add(_pages)
         ContentHost.Controls.Add(_menu)
         Controls.Add(_status)
         BuildMainMenu()
         Controls.Add(_mainMenu)
         _nav.SetItems(AppMenus.TopOrder())
-        _nav.ActiveKey = AppMenus.DetailedKey
+        _nav.ActiveKey = AppMenus.HomeKey
         _nav.Visible = False
         Controls.Add(_nav)
-        AddHandler Resize, Sub() PlaceChrome()
-        PlaceChrome()
+        DockChrome()
+        AddHandler DpiChanged, Sub() SizeChrome()
         AddHandler _menu.ItemChosen, AddressOf OnMenu
+        AddHandler _menu.CollapsedChanged, AddressOf OnMenuCollapsed
         AddHandler _nav.ItemChosen, AddressOf OnNav
-        ShowDetailed()
+        ShowHome()
     End Sub
 
-    Private Sub PlaceChrome()
-        Dim top = Math.Max(TitleBar.Height, Theme.Px(Me, Theme.TitleBarHeight))
-        Dim menuH = Math.Max(_mainMenu.Height, Theme.Px(Me, 28))
-        Dim nav = 0
-        Dim bar = Math.Max(_status.Height, Theme.Px(Me, Theme.StatusBarHeight))
-        TitleBar.SetBounds(0, 0, ClientSize.Width, top)
-        _mainMenu.SetBounds(0, top, ClientSize.Width, menuH)
-        _nav.SetBounds(0, top + menuH, ClientSize.Width, nav)
-        _status.SetBounds(0, Math.Max(top, ClientSize.Height - bar), ClientSize.Width, bar)
-        ContentHost.SetBounds(0, top + menuH + nav, ClientSize.Width, Math.Max(0, ClientSize.Height - top - menuH - nav - bar))
-        _mainMenu.BringToFront()
-        _nav.BringToFront()
-        _status.BringToFront()
-        TitleBar.BringToFront()
+    ' Docked from the back: title, menu bar, module strip on top; status bar at the bottom; content fills the rest.
+    Private Sub DockChrome()
+        TitleBar.Dock = DockStyle.Top
+        _mainMenu.Dock = DockStyle.Top
+        _nav.Dock = DockStyle.Top
+        _status.Dock = DockStyle.Bottom
+        ContentHost.Dock = DockStyle.Fill
+        SizeChrome()
+        _nav.SendToBack()
+        _mainMenu.SendToBack()
+        TitleBar.SendToBack()
+        _status.SendToBack()
+        ContentHost.BringToFront()
+    End Sub
+
+    Private Sub SizeChrome()
+        TitleBar.Height = Theme.Px(Me, Theme.TitleBarHeight)
+        _mainMenu.AutoSize = True
+        _status.Height = Theme.Px(Me, Theme.StatusBarHeight)
+        _menu.Width = _menu.ExpectedWidth()
+    End Sub
+
+    ''' <summary>Collapses or expands the side menu. Ctrl+B.</summary>
+    Public Sub ToggleSideMenu()
+        _menu.Collapsed = Not _menu.Collapsed
+    End Sub
+
+    Private Sub OnMenuCollapsed(sender As Object, e As EventArgs)
+        UiPrefs.SetFlag(UiPrefs.SidebarCollapsedKey, _menu.Collapsed)
+        If _collapseItem IsNot Nothing Then _collapseItem.Text = If(_menu.Collapsed, "Expand side menu", "Collapse side menu")
     End Sub
 
     Private Sub BuildMainMenu()
@@ -123,6 +137,9 @@ Public Class MainShell
         viewMenu.DropDownItems.Add(Item("Show title etc.", Keys.None, Sub() RunSheet(Sub(sheet) sheet.ToggleShowTitle())))
         viewMenu.DropDownItems.Add(Item("Data file", Keys.None, Sub() RunSheet(Sub(sheet) sheet.ToggleDataFile())))
         viewMenu.DropDownItems.Add(Item("Full screen", Keys.F11, Sub() ToggleFullScreen()))
+        _collapseItem = Item(If(_menu.Collapsed, "Expand side menu", "Collapse side menu"), Keys.Control Or Keys.B, Sub() ToggleSideMenu())
+        viewMenu.DropDownItems.Add(_collapseItem)
+        viewMenu.DropDownItems.Add(Item("Home", Keys.None, Sub() RunWithLoader("Loading Home...", AddressOf ShowHome)))
         Dim tools = New ToolStripMenuItem("Tools")
         tools.DropDownItems.Add(Item("Place database", Keys.None, Sub() RaiseEvent PlaceRequested("")))
         Dim settings = Item("Settings", Keys.None, Sub() _status.StateText = "Ready")
@@ -251,6 +268,10 @@ Public Class MainShell
             Return
         End If
         RunWithLoader("Loading " & e.Item.Text & "...", Sub()
+                                                           If key = AppMenus.HomeKey Then
+                                                               ShowHome()
+                                                               Return
+                                                           End If
                                                            If key = AppMenus.DetailedKey OrElse key = AppMenus.KundliKey OrElse key = AppMenus.MediumKey OrElse key = AppMenus.MatchKey OrElse key = AppMenus.VarshKey OrElse key = AppMenus.LalKey Then
                                                                ShowShared(key)
                                                                Return
@@ -351,6 +372,24 @@ Public Class MainShell
     Private Sub UsePanchangMenu()
         _menu.SetItems(AppMenus.TopOrder())
         _menu.Activate(AppMenus.PanchangKey)
+    End Sub
+
+    Private Sub ShowHome()
+        Caption = "Niraml V2 — Home"
+        _status.LeftText = "Niraml V2 | Astrology Software"
+        _status.StateText = "Ready"
+        _nav.ActiveKey = AppMenus.HomeKey
+        _menu.HeaderText = ""
+        _menu.SetItems(AppMenus.TopOrder())
+        _menu.Activate(AppMenus.HomeKey)
+        Dim view = CachedView(AppMenus.HomeKey, Function()
+                                                    Dim v As New HomeView(_places, Function() Calculation)
+                                                    AddHandler v.PlaceRequested, Sub(line As String) RaiseEvent PlaceRequested(line)
+                                                    AddHandler v.StatusChanged, Sub(text As String) _status.StateText = text
+                                                    AddHandler v.OpenPanchang, Sub() RunWithLoader("Loading Panchang...", AddressOf ShowPanchang)
+                                                    Return v
+                                                End Function)
+        Swap(view)
     End Sub
 
     Private Sub ShowPanchang()

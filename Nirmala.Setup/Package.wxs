@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="NirmalaAstro"
+           Manufacturer="Nirmala"
+           Version="$(ProductVersion)"
+           UpgradeCode="E7CB1FDD-61FD-4AE3-9C8A-03AE7D607EB6">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed. Uninstall it first." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Feature Id="ProductFeature" Title="NirmalaAstro" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="DataFiles" />
+    </Feature>
+
+    <!-- Elevated: shared LocalDB instance + restore so any user can open the DB. -->
+    <SetProperty Id="CA_InstallDatabase"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]InstallDb.ps1&quot; -BakPath &quot;[INSTALLFOLDER]Data\NirmalaDB.bak&quot; -DataRoot &quot;[CommonAppDataFolder]NirmalaAstro&quot;"
+                 Before="CA_InstallDatabase"
+                 Sequence="execute" />
+    <CustomAction Id="CA_InstallDatabase"
+                  Directory="INSTALLFOLDER"
+                  ExeCommand="[CA_InstallDatabase]"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <InstallExecuteSequence>
+      <Custom Action="CA_InstallDatabase" After="InstallFiles" Condition="NOT Installed AND NOT REMOVE" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NirmalaAstro">
+        <Directory Id="DataFolder" Name="Data" />
+      </Directory>
+    </StandardDirectory>
+
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.pub)**">
+        <Exclude Files="**\*.pdb" />
+        <Exclude Files="**\createdump.exe" />
+      </Files>
+      <Component Guid="652E3FCD-3B0D-4598-97BB-C5586885B9CB">
+        <File Id="InstallDbPs1" Source="InstallDb.ps1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="DataFiles" Directory="DataFolder">
+      <Component Guid="7DEF6D46-567F-438D-9E4E-329721C0B5EA">
+        <File Source="!(bindpath.assets)NirmalaDB.bak" Name="NirmalaDB.bak" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>
